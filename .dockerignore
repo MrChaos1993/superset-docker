@@ -1,0 +1,5 @@
+.git
+**/__pycache__
+docker/.env*
+docker/pythonpath_dev/superset_config_docker.py
+docker/superset-websocket/config.json

@@ -108,3 +108,7 @@ release.json
 messages.mo
 
 cache/
+
+# Local deployment overrides
+docker/.env-local
+docker-compose-override.yml

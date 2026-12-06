@@ -1,81 +1,24 @@
-<!--
-Licensed to the Apache Software Foundation (ASF) under one
-or more contributor license agreements.  See the NOTICE file
-distributed with this work for additional information
-regarding copyright ownership.  The ASF licenses this file
-to you under the Apache License, Version 2.0 (the
-"License"); you may not use this file except in compliance
-with the License.  You may obtain a copy of the License at
+# Docker configuration
 
-  http://www.apache.org/licenses/LICENSE-2.0
+These helpers are based on [Superset 6.1.0](https://github.com/apache/superset/tree/6.1.0/docker).
+The root Compose files use the packaged image because this repository does not
+include the upstream application and frontend sources.
 
-Unless required by applicable law or agreed to in writing,
-software distributed under the License is distributed on an
-"AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-KIND, either express or implied.  See the License for the
-specific language governing permissions and limitations
-under the License.
--->
+Set environment overrides in `.env-local` (git ignored). Google OAuth reads
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, and `AUTH_DOMAIN`. Python overrides
+can be placed in `pythonpath_dev/superset_config_docker.py` (git ignored).
+`SUPERSET_ADMIN_PASSWORD` overrides upstream's `ADMIN_PASSWORD` during init.
 
-# Getting Started with Superset using Docker
+Add custom drivers to `requirements-local.txt`. Bootstrap prefers `uv` when
+available and falls back to `pip`. Runtime packages are installed under
+`$SUPERSET_HOME/python-deps`, with the directory added to `PYTHONPATH` and its
+`bin` directory added to `PATH`. `PIP_TARGET` overrides the directory. This works
+as the Superset user without writing to the root-owned `/app/.venv`.
 
-Docker is an easy way to get started with Superset.
+`docker-init.sh` sources bootstrap before migrations so its processes inherit
+these paths. `entrypoints/docker-ci.sh` does the same for init. Legacy
+`docker-ci.sh` and `run-server.sh` paths are retained for existing consumers.
 
-## Prerequisites
-
-1. [Docker](https://www.docker.com/get-started)
-2. [Docker Compose](https://docs.docker.com/compose/install/)
-
-## Configuration
-
-The `/app/pythonpath` folder is mounted from [`./docker/pythonpath_dev`](./pythonpath_dev)
-which contains a base configuration [`./docker/pythonpath_dev/superset_config.py`](./pythonpath_dev/superset_config.py)
-intended for use with local development.
-
-### Local overrides
-
-In order to override configuration settings locally, simply make a copy of [`./docker/pythonpath_dev/superset_config_local.example`](./pythonpath_dev/superset_config_local.example)
-into `./docker/pythonpath_dev/superset_config_docker.py` (git ignored) and fill in your overrides.
-
-### Local packages
-
-If you want to add Python packages in order to test things like databases locally, you can simply add a local requirements.txt (`./docker/requirements-local.txt`)
-and rebuild your Docker stack.
-
-Steps:
-
-1. Create `./docker/requirements-local.txt`
-2. Add your new packages
-3. Rebuild docker compose
-    1. `docker compose down -v`
-    2. `docker compose up`
-
-## Initializing Database
-
-The bootstrap script installs local packages into `$SUPERSET_HOME/python-deps`
-and adds that directory to `PYTHONPATH` and its `bin` directory to `PATH`.
-This works with the isolated `/app/.venv` in newer Superset images without
-modifying its root-owned files. Set `PIP_TARGET` to override the dependency
-directory. The init script sources bootstrap so migrations inherit these paths.
-
-The database will initialize itself upon startup via the init container ([`superset-init`](./docker-init.sh)). This may take a minute.
-
-## Normal Operation
-
-To run the container, simply run: `docker compose up`
-
-After waiting several minutes for Superset initialization to finish, you can open a browser and view [`http://localhost:8088`](http://localhost:8088)
-to start your journey.
-
-## Developing
-
-While running, the container server will reload on modification of the Superset Python and JavaScript source code.
-Don't forget to reload the page to take the new frontend into account though.
-
-## Production
-
-It is possible to run Superset in non-development mode by using [`docker-compose-non-dev.yml`](../docker-compose-non-dev.yml). This file excludes the volumes needed for development and uses [`./docker/.env-non-dev`](./.env-non-dev) which sets the variable `SUPERSET_ENV` to `production`.
-
-## Resource Constraints
-
-If you are attempting to build on macOS and it exits with 137 you need to increase your Docker resources. See instructions [here](https://docs.docker.com/docker-for-mac/#advanced) (search for memory)
+The inherited PostgreSQL, Celery, cache, and logging settings follow upstream
+6.1.0. The fork's Google OAuth registration and JavaScript controls remain in
+`pythonpath_dev/superset_config.py`.
