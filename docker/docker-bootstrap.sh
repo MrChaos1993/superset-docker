@@ -19,6 +19,10 @@
 set -eo pipefail
 
 REQUIREMENTS_LOCAL="/app/docker/requirements-local.txt"
+# Keep runtime dependencies writable and visible inside Superset's isolated venv.
+export PIP_TARGET="${PIP_TARGET:-${SUPERSET_HOME:-/app/superset_home}/python-deps}"
+export PYTHONPATH="${PIP_TARGET}${PYTHONPATH:+:${PYTHONPATH}}"
+export PATH="${PIP_TARGET}/bin:${PATH}"
 # If Cypress run – overwrite the password for admin and export env variables
 if [ "$CYPRESS_CONFIG" == "true" ]; then
     export SUPERSET_CONFIG=tests.integration_tests.superset_test_config
@@ -43,7 +47,10 @@ if command -v playwright > /dev/null 2>&1; then
   playwright install chromium
 fi
 
-case "${1}" in
+case "${1:-}" in
+  "")
+    # Install-only mode, sourced by docker-init.sh to retain the environment.
+    ;;
   worker)
     echo "Starting Celery worker..."
     celery --app=superset.tasks.celery_app:app worker -O fair -l INFO

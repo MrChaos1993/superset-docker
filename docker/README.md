@@ -52,6 +52,12 @@ Steps:
 
 ## Initializing Database
 
+The bootstrap script installs local packages into `$SUPERSET_HOME/python-deps`
+and adds that directory to `PYTHONPATH` and its `bin` directory to `PATH`.
+This works with the isolated `/app/.venv` in newer Superset images without
+modifying its root-owned files. Set `PIP_TARGET` to override the dependency
+directory. The init script sources bootstrap so migrations inherit these paths.
+
 The database will initialize itself upon startup via the init container ([`superset-init`](./docker-init.sh)). This may take a minute.
 
 ## Normal Operation
