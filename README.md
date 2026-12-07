@@ -6,9 +6,15 @@ Superset application source. Compose uses the official `apache/superset:6.1.0`
 image; `TAG` can override its tag. The Dockerfile extends the same packaged image
 and installs this fork's drivers without requiring a frontend source build.
 
-Preserved customizations: Google OAuth, JavaScript controls, `trino`,
-`clickhouse-connect`, `psycopg2-binary`, `authlib`, and
-`SUPERSET_ADMIN_PASSWORD` (which takes precedence over `ADMIN_PASSWORD`).
+Login uses Superset's built-in username/password authentication. Init provisions
+one `admin` account, and self-registration is disabled. Set
+`SUPERSET_ADMIN_PASSWORD` in `docker/.env-local` (or supply it through Nomad);
+`ADMIN_PASSWORD` is also accepted. No default password is used. Rerunning init
+updates the existing admin password without creating another account. Existing
+database users are not deleted. Google OAuth settings are no longer required.
+
+JavaScript controls and the `trino`, `clickhouse-connect`, and `psycopg2-binary`
+drivers remain enabled.
 
 Configure `docker/.env-local` and, when needed,
 `docker/pythonpath_dev/superset_config_docker.py` before starting services.
